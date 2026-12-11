@@ -74,6 +74,26 @@ const{useState,useEffect,useRef}=React;
 const LOGO="https://raw.githubusercontent.com/3mrahbay/etkinlikler/main/okul_logo.png";
 
 /* ═══ IMAGE UPLOADER ═══ */
+// 📕 Kitap kapağı: Kitap Kulübü buluşmalarında yalnız kitabın ön kapağı.
+// ZEKY ve Portal'daki EGP (Ebeveyn Geliştirme Programı) bu görseli aynı günkü
+// Kitap Kulübü kitabına eşler ve kitap biçiminde (sırt, sayfa kenarı) gösterir.
+function KitapKapagiYukleyici({deger,degistir}){
+const[yukleniyor,setYukleniyor]=useState(false);
+const ref=useRef();
+const sec=async(e)=>{const file=e.target.files&&e.target.files[0];if(!file)return;setYukleniyor(true);
+try{const url=await fbUploadImage(file,"etkinlikler/kitap-kapagi/"+Date.now()+"_"+file.name);if(url)degistir(url)}
+catch(err){alert(err.message||"Görsel yüklenemedi.")}
+finally{setYukleniyor(false);if(ref.current)ref.current.value=""}};
+const ff="'DM Sans',sans-serif";
+return(<div style={{background:"#fbf7ef",borderRadius:10,padding:14,border:"1px solid #eadfca"}}>
+<label style={{display:"block",fontSize:12,fontWeight:700,color:"#1b2d55",marginBottom:4,fontFamily:ff}}>📕 Kitap kapağı <span style={{fontWeight:500,color:"#888"}}>(yalnız Kitap Kulübü buluşmaları)</span></label>
+<p style={{fontFamily:ff,fontSize:10,color:"#888",margin:"2px 0 8px"}}>Afiş değil, yalnız kitabın ön kapağı (dik, ör. 600×900px). ZEKY ve Portal'daki Ebeveyn Geliştirme Programı'nda aynı günkü kitabın kapağı olarak kitap görünümünde gösterilir.</p>
+<div style={{display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}>
+{deger&&<div style={{width:60,aspectRatio:"2/3",borderRadius:"3px 7px 7px 3px",overflow:"hidden",position:"relative",boxShadow:"3px 0 0 -1px #f4efe4,4px 1px 0 -1px #d8d0c0,0 6px 12px -3px rgba(40,30,20,.35)"}}><img src={deger} alt="Kitap kapağı" style={{width:"100%",height:"100%",objectFit:"cover",display:"block"}}/><span style={{position:"absolute",inset:"0 auto 0 0",width:"11%",background:"linear-gradient(90deg,rgba(0,0,0,.3),rgba(255,255,255,.22) 38%,rgba(0,0,0,0))"}}/></div>}
+<button type="button" onClick={()=>ref.current&&ref.current.click()} disabled={yukleniyor} style={{padding:"8px 14px",background:"#fff",color:"#1b2d55",border:"1px solid #cfd6e4",borderRadius:10,fontFamily:ff,fontWeight:700,fontSize:12,cursor:"pointer",opacity:yukleniyor?0.6:1}}>{yukleniyor?"Yükleniyor…":deger?"Kapağı değiştir":"Kapak yükle"}</button>
+{deger&&<button type="button" onClick={()=>degistir("")} style={{padding:"8px 12px",background:"none",color:"#c2452d",border:"none",fontFamily:ff,fontWeight:700,fontSize:12,cursor:"pointer"}}>Kaldır</button>}
+<input ref={ref} type="file" accept="image/jpeg,image/png,image/webp" onChange={sec} style={{display:"none"}}/>
+</div></div>)}
 function ImageUploader({images,setImages,kapakAyar,setKapakAyar}){
 const[uploading,setUploading]=useState(false);
 const[duzenleniyor,setDuzenleniyor]=useState(false);
@@ -642,6 +662,7 @@ return(<div style={crd}><h3 style={{fontFamily:ffT,color:G,margin:"0 0 16px",fon
 {/* Instagram Reels kararı: her etkinlik için ayrı */}
 <InstagramPaylasimAyari deger={fm.instagram} degistir={v=>f("instagram",v)} kayitliMi={!!event}/>
 <ImageUploader images={fm.images} setImages={setImages} kapakAyar={fm.kapakAyar||null} setKapakAyar={v=>setFm(prev=>({...prev,kapakAyar:v}))}/>
+<KitapKapagiYukleyici deger={fm.kitapKapagi||""} degistir={v=>setFm(prev=>({...prev,kitapKapagi:v}))}/>
 <div><label style={lbl}>🎬 YouTube</label><input style={inp(false)} value={fm.youtubeUrl} onChange={e=>f("youtubeUrl",e.target.value)} placeholder="https://youtube.com/watch?v=..."/>{ytId&&<div style={{marginTop:8,borderRadius:8,overflow:"hidden",aspectRatio:"16/9",maxWidth:300}}><iframe src={`https://www.youtube.com/embed/${ytId}`} style={{width:"100%",height:"100%",border:"none"}} allowFullScreen/></div>}</div>
 <div style={{display:"flex",gap:10,justifyContent:"flex-end"}}><button onClick={onCancel} style={btnS}>İptal</button><button onClick={save} style={btnP}>{event?"💾 Güncelle":"🌿 Oluştur"}</button></div></div></div>)}
 
@@ -1035,6 +1056,12 @@ const pubEvs=events.filter(e=>e.status==="published");
 // E-postadaki bağlantı (?yorum=etkinlikId) — etkinlikler yüklenince yorum formunu bir kez aç
 const yorumAcildi=useRef(false);
 useEffect(()=>{if(yorumParam&&!yorumAcildi.current&&events.length){const ev=events.find(e=>e.id===yorumParam);if(ev){yorumAcildi.current=true;setYorumEv(ev)}}},[events.length]);
+// ZEKY / Portal EGP bağlantısı (?etkinlik=etkinlikId) — yayındaki etkinliğin detayını bir kez aç;
+// detay penceresindeki "Kayıt ol" ile kayıt akışı başlar. Pencere kapanınca parametre adresten silinir.
+const etkinlikParam=typeof window!=="undefined"?new URLSearchParams(window.location.search).get("etkinlik"):null;
+const etkinlikAcildi=useRef(false);
+useEffect(()=>{if(etkinlikParam&&!etkinlikAcildi.current&&pubEvs.length){const ev=pubEvs.find(e=>e.id===etkinlikParam||e._docId===etkinlikParam);if(ev){etkinlikAcildi.current=true;setDetEv(ev)}}},[pubEvs.length]);
+const detayKapat=()=>{setDetEv(null);if(etkinlikParam){const u=new URL(window.location.href);u.searchParams.delete("etkinlik");window.history.replaceState(null,"",u.toString())}};
 // 🆕 Audience + type filtreleri birleştir
 let filEvs=pubEvs;
 if(filter!=="all")filEvs=filEvs.filter(e=>e.type===filter);
@@ -1055,7 +1082,7 @@ if(view==="public")return(
 
 {/* MODALS */}
 {regEv&&<RegModal event={regEv} onClose={()=>setRegEv(null)} onSubmit={handleNewReg} settings={settings} user={fbUser} profile={profile} isVeli={isVeli}/>}
-{detEv&&<DetModal ev={detEv} regs={regs} onClose={()=>setDetEv(null)} onReg={handleRegStart} onYorum={setYorumEv}/>}
+{detEv&&<DetModal ev={detEv} regs={regs} onClose={detayKapat} onReg={handleRegStart} onYorum={setYorumEv}/>}
 {yorumEv&&<YorumFormu ev={yorumEv} kullanici={fbUser} onGiris={googleLogin} onKapat={yorumKapat}/>}
 {showProfile&&fbUser&&<ProfilePage user={fbUser} profile={profile} setProfile={setProfile} events={events} regs={regs} onClose={()=>setShowProfile(false)}/>}
 {/* 🆕 LOGIN GEREKLI MODAL */}
