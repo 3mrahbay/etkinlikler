@@ -31,7 +31,7 @@ const renk=acik?(koyu?"#fde68a":"#9a3412"):(koyu?"#c7d4f0":"#1b2d55");
 return(<span style={{fontSize:11,fontWeight:700,color:renk,fontFamily:ff,whiteSpace:"nowrap"}}>{acik?"Herkese açık":"Bir Çiçekli ailelere özel"}</span>)}
 
 function KayitDugmesi({ev,dolu,onReg,genis}){
-return(<button onClick={()=>onReg(ev)} disabled={dolu} style={{...btnP,flex:genis?1:"none",padding:"12px 20px",fontSize:14,borderRadius:12,opacity:dolu?0.5:1,cursor:dolu?"not-allowed":"pointer"}}>{dolu?"Kontenjan doldu":"Kayıt ol"}</button>)}
+return(<button onClick={()=>onReg(ev)} disabled={dolu} style={{...btnP,flex:genis?1:"none",padding:"12px 20px",fontSize:14,borderRadius:12,opacity:dolu?0.5:1,cursor:dolu?"not-allowed":"pointer"}}>{dolu?"Kontenjan doldu":portalOnayliMi(ev)?"Katılım onayı ver":"Kayıt ol"}</button>)}
 
 function OneCikanEtkinlik({ev,regs,onReg,onDet,siradaki}){
 const rc=dolulukHesapla(ev,regs);const dolu=ev.capacity>0&&rc>=ev.capacity;const kalan=ev.capacity-rc;
