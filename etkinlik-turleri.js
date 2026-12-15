@@ -32,9 +32,19 @@ var KATILIMCI_TURLERI = {
     etiket: "Ebeveynlere özel", uzun: "Anne ve babalar katılır, çocuklar gelmez",
     cocukKatilir: false, yetiskinSecimi: true, ebeveyn: "",
     renk: "#6b3fc4", zemin: "#efe8fc"
+  },
+  // Okul gezisi / öğrenci etkinliği: öğrenciler öğretmenleriyle gider, veliler gelmez.
+  // Kayıt formu açılmaz; veli katılım tercihini ve onayını Veli Portalı'ndan verir.
+  // Her zaman yalnız okulumuzun ailelerine açıktır (audience: "bircicekli").
+  ogrenciler: {
+    etiket: "Öğrencilerimize özel", uzun: "Öğrencilerimiz öğretmenleriyle katılır, veliler katılım onayını Veli Portalı'ndan verir",
+    cocukKatilir: true, yetiskinSecimi: false, ebeveyn: "", portalOnayi: true,
+    renk: "#b45309", zemin: "#fef3c7"
   }
 };
-var KATILIMCI_TURU_SIRASI = ["aile", "anneCocuk", "babaCocuk", "anneler", "babalar", "ebeveynler"];
+var KATILIMCI_TURU_SIRASI = ["aile", "anneCocuk", "babaCocuk", "anneler", "babalar", "ebeveynler", "ogrenciler"];
+var PORTAL_ONAY_ADRESI = "https://portal.bircicekkoleji.com/";
+function portalOnayliMi(etkinlik) { return !!katilimciTuruBilgisi(etkinlik).portalOnayi; }
 
 // Eski kayıtlar: katilimciTuru yoksa "sadeceYetiskin" işaretine bakılır
 function katilimciTuruAl(etkinlik) {

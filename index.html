@@ -13,7 +13,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
 <script src="kvkk-izinleri.js"></script>
-<script src="etkinlik-turleri.js"></script>
+<script src="etkinlik-turleri.js?v=2"></script>
 <link rel="stylesheet" href="zeki-notu.css">
 <link rel="stylesheet" href="etkinlik-mobil.css?v=2">
 <style>
@@ -69,7 +69,7 @@ body:JSON.stringify({to:to,toName:n,subject:s,htmlContent:h,replyTo:r||"",idToke
 </script>
 <script type="text/babel" src="yonetim-ekleri.jsx"></script>
 <script type="text/babel" src="kapak-gorsel.jsx"></script>
-<script type="text/babel" src="vitrin.jsx?v=2"></script>
+<script type="text/babel" src="vitrin.jsx?v=3"></script>
 <script type="text/babel" src="etkinlik-yorumlari.jsx"></script>
 <script type="text/babel">
 const{useState,useEffect,useRef}=React;
@@ -373,7 +373,7 @@ return(<div style={{background:"#fff",borderRadius:16,overflow:"hidden",boxShado
 {/* 🆕 Kapasite barı - katılımcı sayısı baz alınmış */}
 <div style={{marginBottom:12}}><div style={{display:"flex",justifyContent:"space-between",fontSize:10,color:"#888",marginBottom:3,fontFamily:ff}}><span><strong style={{color:G}}>{rc}</strong>/{ev.capacity} kişi</span><span>{ev.capacity-rc>0?`${ev.capacity-rc} yer kaldı`:"⚠️ DOLU"}</span></div><div style={{height:5,background:"#e8ecf4",borderRadius:3,overflow:"hidden"}}><div style={{height:"100%",borderRadius:3,background:pct>=100?"#dc2626":pct>80?"#e65100":`linear-gradient(90deg,${GL},#3b5ea8)`,width:`${Math.min(pct,100)}%`}}/></div></div>
 
-<div style={{display:"flex",gap:6}}><button onClick={()=>onReg(ev)} disabled={rc>=ev.capacity} style={{...btnP,flex:1,padding:"9px 0",fontSize:12,opacity:rc>=ev.capacity?0.5:1,cursor:rc>=ev.capacity?"not-allowed":"pointer"}}>{rc>=ev.capacity?"❌ Kontenjan Doldu":"🌿 Katıl"}</button><button onClick={()=>onDet(ev)} style={{...btnS,padding:"9px 14px",fontSize:12}}>Detay</button></div></div></div>)}
+<div style={{display:"flex",gap:6}}>{portalOnayliMi(ev)?<button onClick={()=>onReg(ev)} style={{...btnP,flex:1,padding:"9px 0",fontSize:12}}>Katılım onayı ver</button>:<button onClick={()=>onReg(ev)} disabled={rc>=ev.capacity} style={{...btnP,flex:1,padding:"9px 0",fontSize:12,opacity:rc>=ev.capacity?0.5:1,cursor:rc>=ev.capacity?"not-allowed":"pointer"}}>{rc>=ev.capacity?"❌ Kontenjan Doldu":"🌿 Katıl"}</button>}<button onClick={()=>onDet(ev)} style={{...btnS,padding:"9px 14px",fontSize:12}}>Detay</button></div></div></div>)}
 
 /* ═══ DETAIL MODAL ═══ */
 const zekiPozlari = {
@@ -439,10 +439,11 @@ return(<div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.5)",displa
 {ev.ogretmenNotu?.trim() && (ev.fullDesc || ev.shortDesc) && <p style={{fontFamily:ff,fontSize:13,color:"#555",lineHeight:1.7,marginBottom:14,whiteSpace:"pre-line"}}>{ev.fullDesc||ev.shortDesc}</p>}
 <ZekiNotu ev={ev}/>
 {ytId&&<div style={{marginBottom:14,borderRadius:10,overflow:"hidden",aspectRatio:"16/9"}}><iframe src={`https://www.youtube.com/embed/${ytId}`} style={{width:"100%",height:"100%",border:"none"}} allowFullScreen/></div>}
-{!etkinlikBitti(ev)&&<div style={{marginBottom:14,padding:"10px 14px",background:"#fff8e1",borderRadius:8,border:"1px solid #ffe082"}}><div style={{fontFamily:ff,fontSize:12,color:"#666"}}>{rc}/{ev.capacity} kişi katılıyor — <strong>{ev.capacity-rc>0?`${ev.capacity-rc} yer kaldı`:"Kontenjan dolu"}</strong></div></div>}
+{!etkinlikBitti(ev)&&portalOnayliMi(ev)&&<div style={{marginBottom:14,padding:"10px 14px",background:"#fef3c7",borderRadius:8,border:"1px solid #fde68a"}}><div style={{fontFamily:ff,fontSize:12,color:"#78350f"}}>Öğrencilerimiz bu etkinliğe öğretmenleriyle katılır. Katılım durumunu ve onayınızı Veli Portalı'ndan verebilirsiniz.</div></div>}
+{!etkinlikBitti(ev)&&!portalOnayliMi(ev)&&<div style={{marginBottom:14,padding:"10px 14px",background:"#fff8e1",borderRadius:8,border:"1px solid #ffe082"}}><div style={{fontFamily:ff,fontSize:12,color:"#666"}}>{rc}/{ev.capacity} kişi katılıyor — <strong>{ev.capacity-rc>0?`${ev.capacity-rc} yer kaldı`:"Kontenjan dolu"}</strong></div></div>}
 {etkinlikBitti(ev)&&<OnayliYorumlar ev={ev}/>}
 {etkinlikBitti(ev)&&onYorum&&<button onClick={()=>{onClose();onYorum(ev)}} style={{...btnS,width:"100%",margin:"14px 0 10px",padding:"11px 16px",fontSize:14}}>Katıldıysanız yorumunuzu ve fotoğraflarınızı paylaşın</button>}
-<div style={{display:"flex",gap:8}}>{etkinlikBitti(ev)?<div style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",background:"#f2efe8",color:"#5b6478",borderRadius:10,fontFamily:ff,fontWeight:700,fontSize:14,padding:"10px 16px"}}>Bu etkinlik sona erdi</div>:<button onClick={()=>{onClose();onReg(ev)}} disabled={rc>=ev.capacity} style={{...btnP,flex:1,opacity:rc>=ev.capacity?0.5:1,cursor:rc>=ev.capacity?"not-allowed":"pointer"}}>{rc>=ev.capacity?"❌ Doldu":"Katıl"}</button>}<button onClick={onClose} style={btnS}>Kapat</button></div></div></div></div>)}
+<div style={{display:"flex",gap:8}}>{etkinlikBitti(ev)?<div style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",background:"#f2efe8",color:"#5b6478",borderRadius:10,fontFamily:ff,fontWeight:700,fontSize:14,padding:"10px 16px"}}>Bu etkinlik sona erdi</div>:(portalOnayliMi(ev)?<button onClick={()=>{onClose();onReg(ev)}} style={{...btnP,flex:1}}>Katılım onayı ver</button>:<button onClick={()=>{onClose();onReg(ev)}} disabled={rc>=ev.capacity} style={{...btnP,flex:1,opacity:rc>=ev.capacity?0.5:1,cursor:rc>=ev.capacity?"not-allowed":"pointer"}}>{rc>=ev.capacity?"❌ Doldu":"Katıl"}</button>)}<button onClick={onClose} style={btnS}>Kapat</button></div></div></div></div>)}
 /* ═══ 🆕 REGISTRATION MODAL (YENİ ÖZELLİKLER) ═══ */
 const emptyChild=()=>({name:"",surname:"",birthDate:"",gender:"",currentSchool:"",specialNeeds:""});
 
@@ -581,6 +582,17 @@ return(<div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.5)",displa
 {err.genel&&<div role="alert" style={{margin:"0 20px 14px",background:"#fef2f2",border:"1px solid #fca5a5",color:"#991b1b",borderRadius:10,padding:"10px 14px",fontFamily:ff,fontSize:13,fontWeight:600}}>{err.genel}</div>}
 
 </div></div>)}
+/* ═══ ÖĞRENCİ ETKİNLİĞİ: KATILIM ONAYI PORTALDAN ═══ */
+function PortalOnayModal({ev,onClose}){
+return(<div onClick={onClose} style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.5)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:1000,padding:20}}><div onClick={e=>e.stopPropagation()} className="fade-in" style={{background:"#fff",borderRadius:20,padding:"30px 24px",maxWidth:440,width:"100%",textAlign:"center",boxShadow:"0 20px 60px rgba(0,0,0,0.2)"}}>
+<img src={LOGO} alt="" style={{width:56,height:56,borderRadius:"50%",display:"block",margin:"0 auto 10px"}}/>
+<h2 style={{fontFamily:ffT,color:G,margin:"0 0 8px",fontSize:20}}>{ev.title}</h2>
+<p style={{fontFamily:ff,fontSize:14,color:"#444",lineHeight:1.6,margin:"0 0 6px"}}>Bu etkinlik okulumuzun öğrencilerine özeldir. Öğrencilerimiz etkinliğe öğretmenleriyle birlikte katılır.</p>
+<p style={{fontFamily:ff,fontSize:14,color:"#444",lineHeight:1.6,margin:"0 0 18px"}}>Çocuğunuzun katılım durumunu ve katılım onayınızı <strong>Bir Çiçek Veli Portalı</strong>'ndan verebilirsiniz.</p>
+<a href={PORTAL_ONAY_ADRESI} target="_blank" rel="noopener noreferrer" style={{...btnP,display:"inline-block",textDecoration:"none",marginBottom:8,fontSize:14}}>Veli Portalı'nda onay ver</a>
+<br/><button onClick={onClose} style={{...btnS,marginTop:4,borderColor:"#ccc",color:"#888"}}>Kapat</button>
+</div></div>)}
+
 /* ═══ ADMIN COMPONENTS ═══ */
 function Sidebar({active,setActive,onOut}){
 const items=[{k:"dash",i:"📊",l:"Gösterge Paneli"},{k:"events",i:"📅",l:"Etkinlik Yönetimi"},{k:"regs",i:"👥",l:"Kayıt Raporları"},{k:"yorumlar",i:"💬",l:"Yorumlar"},{k:"kids",i:"👶",l:"Çocuk Raporu"},{k:"subs",i:"📬",l:"Aboneler"},{k:"settings",i:"⚙️",l:"Site Ayarları"}];
@@ -621,7 +633,7 @@ function EvForm({event,onSave,onCancel}){
 const[fm,setFm]=useState(event||emptyEv());
 const f=(k,v)=>setFm({...fm,[k]:v});
 const setImages=(fn)=>{const r=typeof fn==="function"?fn(fm.images):fn;setFm(prev=>({...prev,images:r}))};
-const save=async()=>{if(!fm.title||!fm.date)return alert("Başlık ve tarih zorunludur!");const id=fm.id||genId("evt-");const data={...fm,id};delete data._docId;data.katilimciTuru=katilimciTuruAl(data);data.sadeceYetiskin=!KATILIMCI_TURLERI[data.katilimciTuru].cocukKatilir;data.instagram=instagramIstegiHazirla(data,event);await fsSave("etkinlikler",id,data);onSave(data)};
+const save=async()=>{if(!fm.title||!fm.date)return alert("Başlık ve tarih zorunludur!");const id=fm.id||genId("evt-");const data={...fm,id};delete data._docId;data.katilimciTuru=katilimciTuruAl(data);data.sadeceYetiskin=!KATILIMCI_TURLERI[data.katilimciTuru].cocukKatilir;if(KATILIMCI_TURLERI[data.katilimciTuru].portalOnayi){data.audience="bircicekli";data.isFree=true;data.fee=0;data.capacity=0;}data.instagram=instagramIstegiHazirla(data,event);await fsSave("etkinlikler",id,data);onSave(data)};
 const ytId=fm.youtubeUrl?.match(/(?:v=|\/)([\w-]{11})/)?.[1];
 return(<div style={crd}><h3 style={{fontFamily:ffT,color:G,margin:"0 0 16px",fontSize:18}}>{event?"✏️ Düzenle":"➕ Yeni Etkinlik"}</h3><div style={{display:"grid",gap:14}}>
 <div style={{display:"grid",gridTemplateColumns:"2fr 1fr",gap:12}}><div><label style={lbl}>Başlık *</label><input style={inp(false)} value={fm.title} onChange={e=>f("title",e.target.value)}/></div><div><label style={lbl}>Tür</label><select style={{...inp(false),appearance:"auto"}} value={fm.type} onChange={e=>f("type",e.target.value)}>{Object.entries(TL).map(([k,v])=><option key={k} value={k}>{v.icon} {v.label}</option>)}</select></div></div>
@@ -1038,9 +1050,12 @@ return true;
 };
 
 // 🆕 Kayıt başlatma fonksiyonu - Login + audience kontrolü
+const [portalOnayEv,setPortalOnayEv]=useState(null);
 const handleRegStart=(ev)=>{
 // Geçmiş etkinliğe kayıt alınmaz
 if(etkinlikBitti(ev))return;
+// Öğrenci etkinliği (okul gezisi): kayıt formu yok, katılım onayı Veli Portalı'ndan verilir
+if(portalOnayliMi(ev)){setPortalOnayEv(ev);return;}
 // Login kontrolü
 if(!fbUser){
 setLoginRequired(ev);
@@ -1084,6 +1099,7 @@ if(view==="public")return(
 
 {/* MODALS */}
 {regEv&&<RegModal event={regEv} onClose={()=>setRegEv(null)} onSubmit={handleNewReg} settings={settings} user={fbUser} profile={profile} isVeli={isVeli}/>}
+{portalOnayEv&&<PortalOnayModal ev={portalOnayEv} onClose={()=>setPortalOnayEv(null)}/>}
 {detEv&&<DetModal ev={detEv} regs={regs} onClose={detayKapat} onReg={handleRegStart} onYorum={setYorumEv}/>}
 {yorumEv&&<YorumFormu ev={yorumEv} kullanici={fbUser} onGiris={googleLogin} onKapat={yorumKapat}/>}
 {showProfile&&fbUser&&<ProfilePage user={fbUser} profile={profile} setProfile={setProfile} events={events} regs={regs} onClose={()=>setShowProfile(false)}/>}
