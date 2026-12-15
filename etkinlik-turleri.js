@@ -44,6 +44,10 @@ var KATILIMCI_TURLERI = {
 };
 var KATILIMCI_TURU_SIRASI = ["aile", "anneCocuk", "babaCocuk", "anneler", "babalar", "ebeveynler", "ogrenciler"];
 var PORTAL_ONAY_ADRESI = "https://portal.bircicekkoleji.com/";
+// "Mimoza, İlk Adımlar" → ["Mimoza", "İlk Adımlar"]
+function sinifListesiAyir(metin) {
+  return String(metin || "").split(/[,;\n]/).map(function (x) { return x.trim(); }).filter(Boolean);
+}
 function portalOnayliMi(etkinlik) { return !!katilimciTuruBilgisi(etkinlik).portalOnayi; }
 
 // Eski kayıtlar: katilimciTuru yoksa "sadeceYetiskin" işaretine bakılır
